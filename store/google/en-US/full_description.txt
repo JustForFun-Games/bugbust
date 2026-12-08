@@ -1,0 +1,39 @@
+A mobile-first puzzle-bust web game. Bugs drop into a garden and tunnel through it Worms-style. As they eat, their rear swells and glows brighter. When it's fully lit, tap the bug to BUST it: the blast clears everything around it and can set off other glowing bugs in a chain. Clear the goal % before you run out of bugs to reveal the scene hidden behind the garden.
+
+HOW TO PLAY
+• Tap empty space to drop the next bug at that spot (it also drops by itself when its ring fills).
+• Bugs tunnel and eat. Their glowing rear shows how close they are to busting.
+• Fully glowing = ready. Tap to bust. Bigger rear, bigger blast.
+• Blasts trigger other ready bugs nearby for chains (same-species chains score double).
+• Same species merge. Bigger bugs eat smaller bugs of other species.
+• Drag a bug to fling it (an aim arc shows where it lands). Tap a non-glowing bug to make it hop.
+• Ready bugs fly away when their countdown ring runs out.
+• Unused bugs at the end are bonus points and earn stars.
+
+PROGRESSION
+• 6 worlds × 5 levels (Spring Meadow, Autumn Floor, Mossy Swamp, Twilight Garden, Frost Hollow, Desert Bloom), then endless remixed worlds.
+• Level select with stars per level. Pick any unlocked level and replay for more stars.
+• 3 stars per level: clear the goal %, finish with enough bugs left, and complete the level's ★ goal (shown under the score). Goals include chains, combos, popping every spore pod, feeding all the nectar, merges, bugs eating bugs, busting a giant bug, and not letting any glowing bug fly away.
+• Hive levels end every world: a honeycomb rock with HP that only blasts can crack. Every hit gives you a bonus bug.
+• New bugs by world: Bombardier (World 2), Queen Ant (World 3), Dust Moth (World 4).
+• Star unlocks:
+• ★6 Spark power: make any bug glow instantly.
+• ★15 Daily Garden: a new seeded garden every day, with your daily best.
+• ★24 Seed Bomb power: drop a bomb anywhere.
+• ★30 Bug Skins: switch any bug between Classic, Retro, Shiny and Toon looks (Levels → Bug Skins).
+• ★36 Nectar Lure power: plant nectar to steer bugs.
+• ★50 Rainbow Trails.
+• ★70 Golden Bursts.
+• Powers charge up as you bust (button bottom-left). Pick which one to bring on the Levels screen.
+
+TACTICS
+• Hold a glowing bug to preview its blast: the radius, every bug and spore pod it will set off (with links showing the chain order), bugs that will get knocked away, and the exact % of the garden it will clear. Release to bust, or slide off to fling instead.
+• Hold and slide on empty space to aim the next drop. A guide shows where it will land.
+• NEXT (top left) shows the next three bugs.
+• Dashed links between glowing bugs show which ones would set each other off.
+• Combo: bust again within ~3 seconds to raise the multiplier (up to ×4).
+• Spore pods explode when a blast reaches them, and can chain into more pods and bugs.
+• Nectar lures nearby bugs and makes the one that reaches it swell instantly. A blast wastes it.
+
+EFFECTS
+Freeze frames and a zoom punch on big busts, color flashes, light bursts with rays, flying dirt clods, shockwave rings, flight trails, beacons on glowing bugs, drifting light motes, a vignette, a red edge pulse when you're low on bugs, progress milestones with confetti, and slow motion on the final bust.

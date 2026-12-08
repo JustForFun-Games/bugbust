@@ -1,0 +1,104 @@
+{
+ "names": {
+  "setB": "Classic",
+  "setA": "Retro",
+  "setC": "Shiny",
+  "toon": "Toon",
+  "setD": "Animated"
+ },
+ "skins": {
+  "grub": [
+   "setD",
+   "setB",
+   "setA",
+   "setC"
+  ],
+  "ant": [
+   "setD",
+   "setB",
+   "setA",
+   "setC"
+  ],
+  "beetle": [
+   "setD",
+   "setB",
+   "setA",
+   "setC"
+  ],
+  "firefly": [
+   "setD",
+   "setB",
+   "setA",
+   "setC"
+  ],
+  "spider": [
+   "setD",
+   "setB",
+   "setA",
+   "setC"
+  ],
+  "bombard": [
+   "setD",
+   "setA",
+   "setB",
+   "setC"
+  ],
+  "queen": [
+   "setD",
+   "setB",
+   "setA",
+   "setC"
+  ],
+  "moth": [
+   "setD",
+   "setA",
+   "setB",
+   "setC"
+  ],
+  "cater": [
+   "setD",
+   "setC"
+  ],
+  "snail": [
+   "setD",
+   "setC"
+  ],
+  "scorpion": [
+   "setD",
+   "setC"
+  ]
+ },
+ "whole": [
+  "scorpion"
+ ],
+ "meta": {
+  "setC": {
+   "scorpion": {
+    "tip": [
+     0.193,
+     0.551
+    ]
+   }
+  },
+  "setD": {
+   "scorpion": {
+    "tip": [
+     0.446,
+     0.43
+    ]
+   }
+  }
+ },
+ "anims": {
+  "setD": [
+   "idle",
+   "blink",
+   "eat",
+   "jump1",
+   "jump2"
+  ]
+ },
+ "bust": {
+  "setD": true
+ }
+}

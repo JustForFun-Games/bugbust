@@ -1,0 +1,39 @@
+{
+  "name": "BugBust",
+  "shortName": "BugBust",
+  "slug": "bugbust",
+  "appId": "com.jacobcooper.bugbust",
+  "version": "1.0.0",
+  "copyright": "© 2026 Jacob Cooper",
+  "developer": "Jacob Cooper",
+  "supportEmail": "jacoblc22@gmail.com",
+  "web": "full",
+  "orientation": "portrait",
+  "colors": {
+    "background": "#0b0a12",
+    "accent": "#e0b252"
+  },
+  "languages": {
+    "en": {
+      "apple": "en-US",
+      "google": "en-US"
+    }
+  },
+  "plugins": [
+    "@capacitor/haptics",
+    "@capacitor/app",
+    "@capacitor/preferences",
+    "@capacitor/status-bar",
+    "@capacitor/splash-screen",
+    "@capacitor-community/keep-awake"
+  ],
+  "apple": {
+    "primaryCategory": "GAMES",
+    "secondaryCategory": "",
+    "appStoreUrl": ""
+  },
+  "google": {
+    "playUrl": ""
+  },
+  "domain": ""
+}

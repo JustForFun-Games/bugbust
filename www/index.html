@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/studio-boot.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BugBust">
+  <meta name="theme-color" content="#0b0a12">
+  <title>BugBust</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="icons/favicon-48.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="pill">LV <b id="lvl">1</b></div>
+      <div class="prog">
+        <div class="prog-fill" id="progFill"></div>
+        <span id="progText">0%</span>
+      </div>
+      <div class="pill supply"><span class="bug-ico"></span><b id="supply">0</b></div>
+      <button class="icon-btn" id="btnPause" aria-label="Pause">
+        <svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="score-row"><span id="score">0</span></div>
+    <div class="obj" id="obj"><span class="obj-star">★</span><span id="objText"></span></div>
+    <div id="combo"><span id="comboText">COMBO</span><div class="combo-bar"><i id="comboBar"></i></div></div>
+  </div>
+
+  <button id="btnPower" style="display:none" aria-label="Power"><span id="powerIcon">⚡</span></button>
+
+  <div id="sendCam"><div class="cam-title" id="camTitle"></div><canvas id="camCv" width="380" height="500"></canvas></div>
+  <div id="rival">
+    <div class="rv-head"><canvas id="rvFace" width="60" height="60"></canvas><div class="rv-info"><div class="rv-name" id="rvName">Rival</div><div class="rv-pct" id="rvPct">0%</div></div></div>
+    <canvas id="rvCanvas" width="208" height="352"></canvas>
+    <div class="rv-bar"><i id="rvBar"></i></div>
+    <div class="rv-tick" id="rvTick"></div>
+  </div>
+
+  <div id="banner"><div id="bannerTitle"></div><div id="bannerSub"></div></div>
+
+  <div class="overlay" id="menu">
+    <div class="card">
+      <div class="logo">
+        <img class="lb lb-firefly" src="sprites/setD/firefly-idle.png" alt="">
+        <div class="logo-top">Bug</div>
+        <div class="logo-bot">BUST!</div>
+        <img class="lb lb-grub" src="sprites/setD/grub-idle.png" alt="">
+        <img class="lb lb-beetle" src="sprites/setD/beetle-idle.png" alt="">
+      </div>
+      <p class="tag">Feed the bugs. Watch them glow.<br>Pop them to clear the garden.</p>
+      <button class="btn primary" id="btnPlay">Play</button>
+      <button class="btn" id="btnLevels">Levels &amp; Unlocks</button>
+      <button class="btn vsbtn" id="btnVs">Versus &amp; Co-op</button>
+      <button class="btn ghost" id="btnHow">How to Play</button>
+      <div class="settings"><button class="mini setSound">Sound: On</button><button class="mini setMusic">Music: On</button><button class="mini setFx">Effects: Full</button></div>
+      <div class="best" id="menuBest"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="levels">
+    <div class="card levels">
+      <div class="ls-head">
+        <button class="arrow" id="lsPrev" aria-label="Previous world">‹</button>
+        <div><div class="ls-world" id="lsWorld">World 1</div><div class="ls-biome" id="lsBiome"></div></div>
+        <button class="arrow" id="lsNext" aria-label="Next world">›</button>
+      </div>
+      <div class="ls-grid" id="lsGrid"></div>
+      <div class="ls-stars"><b id="lsStars">★ 0</b><span id="lsNextUnlock"></span></div>
+      <button class="btn" id="btnDaily">Daily Garden</button>
+      <button class="btn" id="btnSkins">Bug Skins</button>
+      <div class="ls-label">Power</div>
+      <div class="power-pick" id="powerPick"></div>
+      <button class="btn ghost" id="lsBack">Back</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="skins">
+    <div class="card">
+      <h2>Bug Skins</h2>
+      <p class="muted" id="skinNote"></p>
+      <div class="skin-list" id="skinList"></div>
+      <a class="btn" href="rig-tool.html" style="text-decoration:none">Rig Tool (attach rears)</a>
+      <button class="btn ghost" id="skinsBack">Back</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="vs">
+    <div class="card vs">
+      <h2>Friends</h2>
+      <div class="tabs"><button data-m="versus" class="on">Versus</button><button data-m="coop">Co-op</button></div>
+      <div class="invite-banner" id="inviteBanner" style="display:none"></div>
+      <p class="muted small" id="vsModeTip"></p>
+      <div class="ls-label">Pick your bug</div>
+      <div class="char-grid" id="charGrid"></div>
+      <p class="char-tip" id="charTip"></p>
+      <div id="vsLobby">
+        <input class="vs-input" id="vsName" maxlength="12" placeholder="Your name" autocomplete="off">
+        <button class="btn primary" id="vsHost">Host a Room</button>
+        <div class="join-row"><input class="vs-input code-in" id="vsCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="btn" id="vsJoin">Join</button></div>
+        <button class="btn" id="vsCpu">Practice vs CPU</button>
+        <div class="settings" id="cpuRow"><button class="mini cpuLvl" data-l="0">Easy</button><button class="mini cpuLvl" data-l="1">Normal</button><button class="mini cpuLvl" data-l="2">Hard</button></div>
+      </div>
+      <div class="vs-status" id="vsStatus" style="display:none"></div>
+      <button class="btn ghost" id="vsBack">Back</button>
+      <p class="muted tiny local-note">Same-device test mode: host in one tab, join in another.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="vsResult">
+    <div class="card">
+      <h2 id="vsResTitle">You Win!</h2>
+      <p class="muted" id="vsResWhy"></p>
+      <div class="stats" id="vsResStats"></div>
+      <p class="muted" id="vsResNote"></p>
+      <button class="btn primary" id="vsRematch">Rematch</button>
+      <button class="btn ghost" id="vsResMenu">Main Menu</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="how">
+    <div class="card how">
+      <h2>How to Play</h2>
+      <ul>
+        <li><b>Tap empty space</b> to drop the next bug there. <b>Hold and slide</b> to aim it first.</li>
+        <li>Bugs <b>tunnel</b> and eat. Their <b>rear swells and glows</b> brighter as they fill up.</li>
+        <li>When a rear is <b>fully glowing</b>, tap the bug to <b>BUST</b> it. Bigger rear, bigger blast.</li>
+        <li>A blast sets off other glowing bugs nearby: <b>chains</b> score more.</li>
+        <li>Same bugs <b>merge</b>. Bigger bugs <b>eat</b> smaller bugs of other kinds.</li>
+        <li><b>Drag</b> a bug to fling it. Tap a bug that isn't glowing to make it hop.</li>
+        <li>Soil and leaves are easy. <b>Wood</b> needs a big bug. <b>Rock</b> needs a huge one, or a bust.</li>
+        <li><b>Hold</b> a glowing bug to preview its blast, the chain it sets off, and how much it will clear. Release to bust.</li>
+        <li>The <b>NEXT</b> row (top left) shows which bugs are coming.</li>
+        <li>Bust again within a few seconds for a <b>COMBO</b> multiplier.</li>
+        <li><b>Spore pods</b> explode when a blast reaches them. <b>Nectar</b> makes a bug swell instantly, but a blast wastes it.</li>
+        <li>Earn up to <b>3 stars</b> per level: clear it, save some bugs, and complete its <b>★ goal</b>. Stars unlock powers, modes and styles.</li>
+        <li>The last level of each world is a <b>Hive</b>. Blast it until it breaks.</li>
+        <li>A bug that can't find anything to eat starts glowing on its own after a while.</li>
+        <li>Don't wait too long: glowing bugs <b>fly away</b> when their ring runs out.</li>
+        <li>Clear the goal % before you run out of bugs. Leftover bugs are bonus points.</li>
+        <li><b>Versus:</b> busts and chains drop rocks in your rival's garden. Bust while rocks are coming to <b>counter</b> them. Each bug character has a charged ability.</li>
+      </ul>
+      <div class="dex" id="dex"></div>
+      <button class="btn primary" id="btnHowBack">Got it</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="pause">
+    <div class="card">
+      <h2>Paused</h2>
+      <div class="pause-obj" id="pauseObj"></div>
+      <button class="btn primary" id="btnResume">Resume</button>
+      <button class="btn" id="btnRestart">Restart Level</button>
+      <div class="settings"><button class="mini setSound">Sound: On</button><button class="mini setMusic">Music: On</button><button class="mini setFx">Effects: Full</button></div>
+      <button class="btn ghost" id="btnQuit">Main Menu</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="result">
+    <div class="card">
+      <h2 id="resTitle">Garden Cleared!</h2>
+      <div class="stars" id="resStars"></div>
+      <div class="stats" id="resStats"></div>
+      <div class="unlocks" id="resUnlocks"></div>
+      <button class="btn primary" id="btnNext">Next Level</button>
+      <button class="btn ghost" id="btnResMenu">Main Menu</button>
+    </div>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/warp.js"></script>
+  <script src="js/bug.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/meta.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/ghost.js"></script>
+  <script src="js/versus.js"></script>
+</body>
+</html>

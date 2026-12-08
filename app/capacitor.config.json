@@ -1,0 +1,21 @@
+{
+  "appId": "com.jacobcooper.bugbust",
+  "appName": "BugBust",
+  "webDir": "www",
+  "backgroundColor": "#0b0a12",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0a12"
+  },
+  "android": {
+    "backgroundColor": "#0b0a12"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#0b0a12",
+      "showSpinner": false
+    }
+  }
+}
