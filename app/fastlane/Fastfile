@@ -82,7 +82,7 @@ platform :ios do
       review = {
         first_name: ENV["REVIEW_FIRST_NAME"].to_s, last_name: ENV["REVIEW_LAST_NAME"].to_s,
         phone_number: ENV["REVIEW_PHONE"].to_s, email_address: ENV["REVIEW_EMAIL"].to_s,
-        demo_user: "", demo_password: "", notes: File.read("../store/apple/review-notes.txt").strip
+        demo_user: "", demo_password: "", notes: File.read("../../store/apple/review-notes.txt").strip
       }
     end
     deliver(
