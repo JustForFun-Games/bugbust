@@ -46,6 +46,8 @@ HELP = [
    "Apple already has a build with that number. Run 'iPhone → TestFlight' again: every run gets a new number."],
   [/age ?rating|contentRights|content rights|App Privacy|appDataUsage|privacy policy|price ?tier|pricing|available territor/i,
    "Apple still needs the one-time forms: App Privacy, Age Rating, Content Rights, and Pricing and Availability. Fill them in App Store Connect (GitMobile → Release → Step by step lists the answers), then submit again."],
+  [/contactPhone|phone number must be in a valid format|contactEmail|contactFirstName|contactLastName/i,
+   "Apple needs the App Review contact: first and last name, email, and a phone with + and the country code (like +1 555 123 4567). Set them in GitMobile → Studio → Store keys → App Review contact, then run this again."],
   [/NOT_AUTHORIZED|Authentication credentials are missing or invalid|401 Unauthorized/i,
    "Apple didn't accept the App Store Connect key. Check ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 in GitMobile → Studio → Store keys."]
 ].freeze
@@ -87,6 +89,17 @@ def need_keywords!
     UI.user_error!("The App Store keywords for #{File.basename(File.dirname(f))} are empty, and Apple requires them. " \
                    "Add them in GitMobile → Release → Listing (comma-separated), let it publish, then run this again.")
   end
+end
+
+# Apple wants the reviewer's phone as + and the country code (+1 555 123 4567). A 10-digit US number gets +1 added;
+# anything else without a + can't be guessed, so it's left out (and the lane says so).
+def review_phone(raw)
+  s = raw.to_s.strip
+  d = s.gsub(/\D/, "")
+  return "+#{d}" if s.start_with?("+") && d.length >= 8
+  return "+1 #{d[0, 3]} #{d[3, 3]} #{d[6, 4]}" if d.length == 10
+  return "+1 #{d[1, 3]} #{d[4, 3]} #{d[7, 4]}" if d.length == 11 && d.start_with?("1")
+  ""
 end
 
 # The newest release on any Google Play track, as [track, version code], or nil when there's none yet.
@@ -172,14 +185,16 @@ platform :ios do
     UI.message(shots.empty? ? "No screenshots in this repository: the ones already in App Store Connect stay as they are" : "#{shots.length} screenshots to upload")
     notes_file = store("apple", "review-notes.txt")
     review = {}
-    if ENV["REVIEW_EMAIL"].to_s != ""
-      review = {
-        first_name: ENV["REVIEW_FIRST_NAME"].to_s, last_name: ENV["REVIEW_LAST_NAME"].to_s,
-        phone_number: ENV["REVIEW_PHONE"].to_s, email_address: ENV["REVIEW_EMAIL"].to_s,
-        demo_user: "", demo_password: "", notes: File.exist?(notes_file) ? File.read(notes_file).strip : ""
-      }
+    contact = { first_name: ENV["REVIEW_FIRST_NAME"].to_s.strip, last_name: ENV["REVIEW_LAST_NAME"].to_s.strip,
+                phone_number: review_phone(ENV["REVIEW_PHONE"]), email_address: ENV["REVIEW_EMAIL"].to_s.strip }
+    gaps = contact.select { |_, v| v.empty? }.keys.map { |k| { first_name: "REVIEW_FIRST_NAME", last_name: "REVIEW_LAST_NAME", phone_number: "REVIEW_PHONE (with + and the country code, like +1 555 123 4567)", email_address: "REVIEW_EMAIL" }[k] }
+    if gaps.empty?
+      review = contact.merge(demo_user: "", demo_password: "", notes: File.exist?(notes_file) ? File.read(notes_file).strip : "")
     elsif ENV["SUBMIT"] == "true"
-      UI.important("No reviewer contact (REVIEW_FIRST_NAME, _LAST_NAME, _PHONE, _EMAIL in GitMobile → Studio): Apple may ask for it")
+      UI.user_error!("Apple needs the App Review contact to submit. Missing or not valid: #{gaps.join(', ')}. " \
+                     "Set them in GitMobile → Studio → Store keys → App Review contact, then run this again.")
+    else
+      UI.important("Leaving out the App Review contact for now (missing or not valid: #{gaps.join(', ')}). It's needed before you submit: GitMobile → Studio → Store keys.")
     end
     deliver(
       api_key: key,
