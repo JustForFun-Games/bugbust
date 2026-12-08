@@ -13,17 +13,17 @@ HOW TO PLAY
 PROGRESSION
 • 6 worlds × 5 levels (Spring Meadow, Autumn Floor, Mossy Swamp, Twilight Garden, Frost Hollow, Desert Bloom), then endless remixed worlds.
 • Level select with stars per level. Pick any unlocked level and replay for more stars.
-• 3 stars per level: clear the goal %, finish with enough bugs left, and complete the level's ★ goal (shown under the score). Goals include chains, combos, popping every spore pod, feeding all the nectar, merges, bugs eating bugs, busting a giant bug, and not letting any glowing bug fly away.
+• 3 stars per level: clear the goal %, finish with enough bugs left, and complete the level's • goal (shown under the score). Goals include chains, combos, popping every spore pod, feeding all the nectar, merges, bugs eating bugs, busting a giant bug, and not letting any glowing bug fly away.
 • Hive levels end every world: a honeycomb rock with HP that only blasts can crack. Every hit gives you a bonus bug.
 • New bugs by world: Bombardier (World 2), Queen Ant (World 3), Dust Moth (World 4).
 • Star unlocks:
-• ★6 Spark power: make any bug glow instantly.
-• ★15 Daily Garden: a new seeded garden every day, with your daily best.
-• ★24 Seed Bomb power: drop a bomb anywhere.
-• ★30 Bug Skins: switch any bug between Classic, Retro, Shiny and Toon looks (Levels → Bug Skins).
-• ★36 Nectar Lure power: plant nectar to steer bugs.
-• ★50 Rainbow Trails.
-• ★70 Golden Bursts.
+• •6 Spark power: make any bug glow instantly.
+• •15 Daily Garden: a new seeded garden every day, with your daily best.
+• •24 Seed Bomb power: drop a bomb anywhere.
+• •30 Bug Skins: switch any bug between Classic, Retro, Shiny and Toon looks (Levels → Bug Skins).
+• •36 Nectar Lure power: plant nectar to steer bugs.
+• •50 Rainbow Trails.
+• •70 Golden Bursts.
 • Powers charge up as you bust (button bottom-left). Pick which one to bring on the Levels screen.
 
 TACTICS
