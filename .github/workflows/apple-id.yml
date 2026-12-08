@@ -1,0 +1,28 @@
+# Run once per game, before creating the app in App Store Connect: registers the bundle ID (app.json → appId) with
+# Apple so the New App form can offer it. Runs on Linux in about a minute; safe to run again.
+name: App Store · register the bundle ID (once)
+on:
+  workflow_dispatch:
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the secrets
+        env:
+          A: ${{ secrets.ASC_KEY_ID }}
+          B: ${{ secrets.ASC_ISSUER_ID }}
+          C: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$A" ] || [ -z "$B" ] || [ -z "$C" ]; then echo "::error::Missing the App Store Connect key (GitMobile → Studio)"; exit 1; fi
+      - name: Register
+        working-directory: app
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+        run: |
+          sudo gem install fastlane -N --quiet
+          fastlane ios register

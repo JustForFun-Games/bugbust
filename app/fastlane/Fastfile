@@ -1,13 +1,63 @@
 # Store automation for this game. The workflows in .github/workflows run these lanes; nothing here needs a Mac of your own.
+#   ios register    register the bundle ID with Apple (once, before creating the app in App Store Connect)
 #   ios beta        build the iPhone app and send it to TestFlight (registers the bundle ID with Apple the first time)
 #   ios listing     upload the App Store listing and screenshots; SUBMIT=true also sends the version for review
 #   android upload  send a built .aab to a Google Play track (TRACK, STATUS)
 #   android listing upload the Google Play listing, screenshots and feature graphic
 #   android promote move the release on one track to another (FROM → TO), e.g. internal → production
+#
+# When a lane fails with a problem the stores are known for, the run ends with a "What to do" line in plain words
+# (and the same text at the top of the run's summary on GitHub). GitMobile's Release screen shows it too.
 require "json"
 
 APP = JSON.parse(File.read(File.expand_path("../app.json", __dir__)))
 APP_ID = APP.fetch("appId")
+# fastlane runs the Ruby in this file from inside app/fastlane, but its own actions from app/. Paths relative to either
+# break the other (a missing review-notes.txt, screenshots silently skipped), so everything here uses full paths.
+ROOT = File.expand_path("../..", __dir__)          # the release repository
+STORE = File.join(ROOT, "store")
+def store(*parts)
+  File.join(STORE, *parts)
+end
+
+# ---------- problems the stores are known for, in plain words ----------
+HELP = [
+  [/has no app with the bundle ID|No app with the bundle ID/i,
+   "Apple has no app with the bundle ID #{APP_ID} yet. In App Store Connect: Apps → + → New App, choose #{APP_ID}, then run this again. (Apple doesn't let the API create apps.)"],
+  [/Package not found/i,
+   "Google Play doesn't know #{APP_ID} yet. In Play Console: Create app, then upload the first .aab by hand to Internal testing (run 'Android build only' and download it from the run's Artifacts). Google requires that once; after it, these runs work."],
+  [/caller does not have permission|insufficientPermissions|The current user has insufficient permissions/i,
+   "Google Play won't let the workflows in. Play Console → Users and permissions → Invite new users: paste the service account's email (client_email in your Google JSON key), add this app with release and store listing rights, wait 10 minutes and run again. Still failing after an hour: in Google Cloud, enable 'Google Play Android Developer API'."],
+  [/Only releases with status draft may be created on draft app/i,
+   "This app hasn't been published on Google Play yet, so Google only accepts drafts. Run the Android build again and answer 'Not yet' (draft). Then send the draft out in Play Console → Internal testing → Review release → Start rollout."],
+  [/Could not find release for version code|has no release of/i,
+   "Google Play only takes listing changes alongside a release. Upload the first .aab by hand to Internal testing in Play Console, then run this again."],
+  [/version code \d+ has already been used|apkUpgradeVersionConflict|already been used/i,
+   "Google Play already has a build with that number. Run the Android build again: every run gets a new number."],
+  [/can.t contain the following character|invalid characters/i,
+   "The store text has a symbol a store doesn't allow (like ★ or an emoji). In GitMobile → Release, tap 'Update build files' once (publishing then swaps these out by itself), or remove the symbol from the listing, and run this again."],
+  [/keywords.{0,40}(required|empty|blank|missing)|(required|empty|blank|missing).{0,40}keywords/i,
+   "Apple requires keywords. Add them in GitMobile → Release → Listing (comma-separated, up to 100 letters), let it publish, then run this again."],
+  [/screenshot.{0,60}(required|missing|must|need)|(required|missing|must|need|upload).{0,60}screenshot/i,
+   "Apple needs iPhone screenshots before this version can be submitted. GitMobile → Release → Add screenshots, let it publish, then run this again."],
+  [/(no|missing|without|must (select|attach|add)|doesn.t have)( a| any)? build|build (is )?required|There is no build/i,
+   "There's no finished TestFlight build for this version yet. Run 'iPhone → TestFlight', wait until Apple has processed the build (about 30 minutes; it emails you), then submit."],
+  [/bundle version must be higher|CFBundleVersion|already been uploaded|The bundle version must be/i,
+   "Apple already has a build with that number. Run 'iPhone → TestFlight' again: every run gets a new number."],
+  [/age ?rating|contentRights|content rights|App Privacy|appDataUsage|privacy policy|price ?tier|pricing|available territor/i,
+   "Apple still needs the one-time forms: App Privacy, Age Rating, Content Rights, and Pricing and Availability. Fill them in App Store Connect (GitMobile → Release → Step by step lists the answers), then submit again."],
+  [/NOT_AUTHORIZED|Authentication credentials are missing or invalid|401 Unauthorized/i,
+   "Apple didn't accept the App Store Connect key. Check ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 in GitMobile → Studio → Store keys."]
+].freeze
+
+error do |_lane, exception|
+  msg = exception.message.to_s
+  tip = HELP.find { |re, _| msg =~ re }&.last
+  if tip
+    puts "::error title=What to do::#{tip}"
+    UI.important("What to do: #{tip}")
+  end
+end
 
 def asc_key
   app_store_connect_api_key(
@@ -30,7 +80,48 @@ def need_app_record!
                  "choose that bundle ID, then run this again. (Apple doesn't let the API create apps.)")
 end
 
+# Apple won't save a listing with empty keywords; say so before uploading anything
+def need_keywords!
+  Dir.glob(store("apple", "metadata", "*", "keywords.txt")).each do |f|
+    next unless File.read(f).strip.empty?
+    UI.user_error!("The App Store keywords for #{File.basename(File.dirname(f))} are empty, and Apple requires them. " \
+                   "Add them in GitMobile → Release → Listing (comma-separated), let it publish, then run this again.")
+  end
+end
+
+# The newest release on any Google Play track, as [track, version code], or nil when there's none yet.
+# Google attaches listing changes to a release, so the listing goes with this one.
+def newest_release(json)
+  problem = nil
+  %w[production beta alpha internal].each do |t|
+    begin
+      codes = google_play_track_version_codes(package_name: APP_ID, json_key_data: json, track: t) || []
+      return [t, codes.map(&:to_i).max] unless codes.empty?
+    rescue => e
+      problem = e unless e.message =~ /track/i   # an unused track; anything else (no app, no permission) is real
+    end
+  end
+  raise problem if problem
+  nil
+end
+
 platform :ios do
+  # Registers the bundle ID with Apple, so App Store Connect's New App form can offer it. Linux, about a minute.
+  lane :register do
+    asc_login
+    if Spaceship::ConnectAPI::BundleId.find(APP_ID)
+      UI.success("#{APP_ID} is already registered with Apple")
+    else
+      Spaceship::ConnectAPI::BundleId.create(name: APP.fetch("name"), identifier: APP_ID, platform: "IOS")
+      UI.success("Registered #{APP_ID} with Apple")
+    end
+    if Spaceship::ConnectAPI::App.find(APP_ID)
+      UI.success("App Store Connect already has the app record")
+    else
+      UI.important("Next: App Store Connect → Apps → + → New App, and choose #{APP_ID} as the bundle ID")
+    end
+  end
+
   lane :beta do
     setup_ci
     key = asc_key
@@ -76,14 +167,19 @@ platform :ios do
     key = asc_key
     asc_login
     need_app_record!
-    shots = Dir.glob("../store/apple/screenshots/**/*.{png,jpg,jpeg}")
+    need_keywords!
+    shots = Dir.glob(store("apple", "screenshots", "**", "*.{png,jpg,jpeg,PNG,JPG,JPEG}"))
+    UI.message(shots.empty? ? "No screenshots in this repository: the ones already in App Store Connect stay as they are" : "#{shots.length} screenshots to upload")
+    notes_file = store("apple", "review-notes.txt")
     review = {}
     if ENV["REVIEW_EMAIL"].to_s != ""
       review = {
         first_name: ENV["REVIEW_FIRST_NAME"].to_s, last_name: ENV["REVIEW_LAST_NAME"].to_s,
         phone_number: ENV["REVIEW_PHONE"].to_s, email_address: ENV["REVIEW_EMAIL"].to_s,
-        demo_user: "", demo_password: "", notes: File.read("../store/apple/review-notes.txt").strip
+        demo_user: "", demo_password: "", notes: File.exist?(notes_file) ? File.read(notes_file).strip : ""
       }
+    elsif ENV["SUBMIT"] == "true"
+      UI.important("No reviewer contact (REVIEW_FIRST_NAME, _LAST_NAME, _PHONE, _EMAIL in GitMobile → Studio): Apple may ask for it")
     end
     deliver(
       api_key: key,
@@ -91,8 +187,8 @@ platform :ios do
       app_version: APP.fetch("version"),
       platform: "ios",
       skip_binary_upload: true,
-      metadata_path: "../store/apple/metadata",
-      screenshots_path: "../store/apple/screenshots",
+      metadata_path: store("apple", "metadata"),
+      screenshots_path: store("apple", "screenshots"),
       skip_screenshots: shots.empty?,          # never wipe the store's screenshots when none were added here
       overwrite_screenshots: !shots.empty?,
       app_review_information: review,
@@ -117,7 +213,7 @@ platform :android do
       release_status: ENV.fetch("STATUS", "draft"),
       aab: ENV.fetch("AAB"),
       version_name: APP.fetch("version"),
-      metadata_path: "../store/google",
+      metadata_path: store("google"),
       skip_upload_apk: true,
       skip_upload_metadata: true,
       skip_upload_images: true,
@@ -126,10 +222,17 @@ platform :android do
   end
 
   lane :listing do
+    found = newest_release(json_key.call)
+    UI.user_error!("Google Play has no release of #{APP_ID} yet, and it only takes listing changes alongside one. " \
+                   "Upload the first .aab by hand to Internal testing in Play Console, then run this again.") unless found
+    track, code = found
+    UI.message("Attaching the listing to the #{track} release (version code #{code})")
     upload_to_play_store(
       package_name: APP_ID,
       json_key_data: json_key.call,
-      metadata_path: "../store/google",
+      metadata_path: store("google"),
+      track: track,
+      version_code: code,
       skip_upload_apk: true,
       skip_upload_aab: true,
       skip_upload_changelogs: true,
