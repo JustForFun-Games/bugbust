@@ -54,6 +54,16 @@ async function apple(bundleId) {
     const subs = (s.data || []).map((x) => ({ state: x.attributes.state, submitted: x.attributes.submittedDate })).sort((x, y) => String(y.submitted || '').localeCompare(String(x.submitted || '')));
     if (subs[0]) out.submission = subs[0];
   } catch (e) { out.submissionError = e.message; }
+  // the price now in force (base country first): what the checklist compares with app.json
+  try {
+    const p = await get(`/v1/appPriceSchedules/${a.id}/manualPrices?include=appPricePoint,territory&fields[appPricePoints]=customerPrice&fields[territories]=currency&limit=200`);
+    const inc = new Map((p.included || []).map((x) => [`${x.type}/${x.id}`, x]));
+    const today = new Date().toISOString().slice(0, 10);
+    const live = (p.data || []).filter((x) => (!x.attributes?.startDate || x.attributes.startDate <= today) && (!x.attributes?.endDate || x.attributes.endDate > today))
+      .map((x) => ({ territory: x.relationships?.territory?.data?.id || '', price: inc.get(`appPricePoints/${x.relationships?.appPricePoint?.data?.id}`)?.attributes?.customerPrice, currency: inc.get(`territories/${x.relationships?.territory?.data?.id}`)?.attributes?.currency || '' }));
+    const base = live.find((x) => x.territory === 'USA') || live[0];
+    if (base && base.price != null) out.price = { customerPrice: String(base.price), currency: base.currency, territory: base.territory };
+  } catch (e) { out.priceError = e.message; }
   // TestFlight builds
   try {
     const b = await get(`/v1/builds?filter[app]=${a.id}&sort=-uploadedDate&limit=3&fields[builds]=version,uploadedDate,processingState,expired&include=buildBetaDetail,preReleaseVersion&fields[buildBetaDetails]=externalBuildState,internalBuildState&fields[preReleaseVersions]=version`);
