@@ -48,6 +48,8 @@ HELP = [
    "Apple still needs the one-time forms: App Privacy, Age Rating, Content Rights, and Pricing and Availability. Fill them in App Store Connect (GitMobile → Release → Step by step lists the answers), then submit again."],
   [/contactPhone|phone number must be in a valid format|contactEmail|contactFirstName|contactLastName/i,
    "Apple needs the App Review contact: first and last name, email, and a phone with + and the country code (like +1 555 123 4567). Set them in GitMobile → Studio → Store keys → App Review contact, then run this again."],
+  [/\ANo data\z|fetch_app_store_review_detail/i,
+   "App Store Connect has no App Review Information for this version yet. Tap 'Update build files' in GitMobile → Release (the newer Fastfile creates it), set the App Review contact in Studio → Store keys, then run this again."],
   [/NOT_AUTHORIZED|Authentication credentials are missing or invalid|401 Unauthorized/i,
    "Apple didn't accept the App Store Connect key. Check ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 in GitMobile → Studio → Store keys."]
 ].freeze
@@ -188,13 +190,18 @@ platform :ios do
     contact = { first_name: ENV["REVIEW_FIRST_NAME"].to_s.strip, last_name: ENV["REVIEW_LAST_NAME"].to_s.strip,
                 phone_number: review_phone(ENV["REVIEW_PHONE"]), email_address: ENV["REVIEW_EMAIL"].to_s.strip }
     gaps = contact.select { |_, v| v.empty? }.keys.map { |k| { first_name: "REVIEW_FIRST_NAME", last_name: "REVIEW_LAST_NAME", phone_number: "REVIEW_PHONE (with + and the country code, like +1 555 123 4567)", email_address: "REVIEW_EMAIL" }[k] }
+    notes = File.exist?(notes_file) ? File.read(notes_file).strip : ""
+    notes = "No account or sign-in is needed: open the game and play." if notes.empty?
+    # Always send at least the notes: they make App Store Connect create the version's "App Review Information".
+    # Without it, deliver stops with a bare "No data" when it looks for review attachments.
+    review = { notes: notes }
     if gaps.empty?
-      review = contact.merge(demo_user: "", demo_password: "", notes: File.exist?(notes_file) ? File.read(notes_file).strip : "")
+      review = contact.merge(demo_user: "", demo_password: "", notes: notes)
     elsif ENV["SUBMIT"] == "true"
       UI.user_error!("Apple needs the App Review contact to submit. Missing or not valid: #{gaps.join(', ')}. " \
                      "Set them in GitMobile → Studio → Store keys → App Review contact, then run this again.")
     else
-      UI.important("Leaving out the App Review contact for now (missing or not valid: #{gaps.join(', ')}). It's needed before you submit: GitMobile → Studio → Store keys.")
+      UI.important("Sending the review notes without the App Review contact for now (missing or not valid: #{gaps.join(', ')}). It's needed before you submit: GitMobile → Studio → Store keys.")
     end
     deliver(
       api_key: key,
