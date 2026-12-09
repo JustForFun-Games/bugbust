@@ -39,7 +39,7 @@ HELP = [
   [/keywords.{0,40}(required|empty|blank|missing)|(required|empty|blank|missing).{0,40}keywords/i,
    "Apple requires keywords. Add them in GitMobile → Release → Listing (comma-separated, up to 100 letters), let it publish, then run this again."],
   [/screenshot.{0,60}(required|missing|must|need)|(required|missing|must|need|upload).{0,60}screenshot/i,
-   "Apple needs iPhone screenshots before this version can be submitted. GitMobile → Release → Add screenshots, let it publish, then run this again."],
+   "Apple needs iPhone screenshots before this version can be submitted. GitMobile → Release → Screenshots (Apple requires the 6.3-inch size), let it publish, then run this again."],
   [/(no|missing|without|must (select|attach|add)|doesn.t have)( a| any)? build|build (is )?required|There is no build/i,
    "There's no finished TestFlight build for this version yet. Run 'iPhone → TestFlight', wait until Apple has processed the build (about 30 minutes; it emails you), then submit."],
   [/bundle version must be higher|CFBundleVersion|already been uploaded|The bundle version must be/i,
