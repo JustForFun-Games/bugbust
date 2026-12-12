@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-12-12T09:42:47.508Z",
+  "appId": "com.jacobcooper.bugbust",
+  "name": "BugBust",
+  "apple": {
+    "name": "BugBust",
+    "appleId": "6844371460",
+    "versions": [
+      {
+        "version": "1.0.0",
+        "state": "PREPARE_FOR_SUBMISSION",
+        "storeState": "PREPARE_FOR_SUBMISSION",
+        "created": "2026-12-07T20:49:50-08:00"
+      }
+    ],
+    "price": {
+      "customerPrice": "1.99",
+      "currency": "USD",
+      "territory": "USA"
+    },
+    "builds": [
+      {
+        "version": "",
+        "build": "3",
+        "uploaded": "2026-12-08T13:37:06-08:00",
+        "processing": "VALID",
+        "expired": false,
+        "external": "",
+        "internal": ""
+      },
+      {
+        "version": "",
+        "build": "1",
+        "uploaded": "2026-12-07T20:57:56-08:00",
+        "processing": "VALID",
+        "expired": false,
+        "external": "",
+        "internal": ""
+      }
+    ]
+  },
+  "google": {
+    "tracks": [
+      {
+        "track": "internal",
+        "releases": [
+          {
+            "name": "1.0.0",
+            "status": "draft",
+            "versionCodes": [
+              "2"
+            ],
+            "fraction": null
+          }
+        ]
+      }
+    ]
+  }
+}
